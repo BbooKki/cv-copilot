@@ -105,7 +105,7 @@ export function LandingPage({onStart, onPricing, onSignIn, onSignUp}: LandingPag
             CV Copilot compares your real experience against a job posting and proposes edits grounded in what you actually did. Your contact details are removed before analysis, and you approve every change.
           </p>
           <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <button className="focus-ring flex items-center justify-center gap-2 bg-white px-6 py-3.5 text-sm font-semibold text-black hover:bg-neutral-200" onClick={onStart}>
+            <button className="focus-ring flex items-center justify-center gap-2 border bg-white px-6 py-3.5 text-sm font-semibold text-black hover:bg-neutral-200" onClick={onStart}>
               <Sparkles size={16} />Start building — it&apos;s free
             </button>
             <a href="#how" className="focus-ring flex items-center justify-center gap-2 border border-white/15 px-6 py-3.5 text-sm text-neutral-300 hover:border-white/30 hover:text-white">

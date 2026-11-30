@@ -584,7 +584,7 @@ function Workspace({onOpenAccount}: {onOpenAccount: () => void}) {
         <div className="flex items-center gap-2">
           <div className="hidden items-center gap-2 md:flex"><StatusPill icon={<HardDrive size={12} />} label={saveState === 'saving' ? 'Saving locally' : saveState === 'error' ? 'Save failed' : 'Saved locally'} tone={saveState === 'error' ? 'error' : 'neutral'} />
             <button className="focus-ring border border-white/10 px-3 py-2 text-xs text-neutral-400 hover:border-white/30 hover:text-white disabled:opacity-30" onClick={undo} disabled={!undoStack.length}><RotateCcw size={14} className="mr-1 inline" />Undo</button>
-            <button className="focus-ring bg-white px-3 py-2 text-xs font-semibold text-black hover:bg-neutral-200 disabled:opacity-30" disabled={!cvHasContent} onClick={() => window.print()}><Download size={14} className="mr-1 inline" />Export PDF</button>
+            <button className="focus-ring border bg-white px-3 py-2 text-xs font-semibold text-black hover:bg-neutral-200 disabled:opacity-30" disabled={!cvHasContent} onClick={() => window.print()}><Download size={14} className="mr-1 inline" />Export PDF</button>
           </div>
           <button aria-label="Export PDF" className="focus-ring grid h-10 w-10 place-items-center border border-white/15 text-neutral-300 disabled:opacity-30 md:hidden" disabled={!cvHasContent} onClick={() => window.print()}><Download size={16} /></button>
           {isSupabaseConfigured && <AccountMenu onOpenAccount={onOpenAccount} />}
