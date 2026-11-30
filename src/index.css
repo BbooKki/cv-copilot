@@ -34,9 +34,13 @@
 * { box-sizing: border-box; }
 html { background: var(--app-canvas); }
 body { margin: 0; min-width: 320px; min-height: 100vh; background: var(--app-canvas); }
-button, input, textarea, select { font: inherit; }
-button { cursor: pointer; }
-button:disabled { cursor: not-allowed; }
+/* In the base layer so Tailwind utilities (text-xs, font-semibold, font-mono) can override it.
+   Unlayered, `font: inherit` beat every utility and controls took their parent's font size. */
+@layer base {
+  button, input, textarea, select { font: inherit; }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+}
 ::selection { background: #172033; color: #fff; }
 
 .app-grid {
