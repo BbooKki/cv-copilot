@@ -8,11 +8,24 @@ const gemmaHarness = vi.hoisted(() => ({
   generate: vi.fn(),
 }));
 
-const accountsHarness = vi.hoisted(() => ({enabled: false}));
+const accountsHarness = vi.hoisted(() => ({
+  enabled: false,
+  // A signed-out auth service, so account routes render their real forms when accounts are on.
+  auth: {
+    getSession: () => Promise.resolve(null),
+    subscribe: () => () => undefined,
+    signUp: () => Promise.resolve({confirmationRequired: true}),
+    signIn: () => Promise.resolve(undefined),
+    requestPasswordReset: () => Promise.resolve(undefined),
+    updatePassword: () => Promise.resolve(undefined),
+    signOut: () => Promise.resolve(undefined),
+  },
+}));
 
 vi.mock('../persistence/supabaseClient', async importOriginal => ({
   ...await importOriginal<typeof import('../persistence/supabaseClient')>(),
   get isSupabaseConfigured() { return accountsHarness.enabled; },
+  get supabaseAuth() { return accountsHarness.enabled ? accountsHarness.auth : null; },
 }));
 
 const bankCloudHarness = vi.hoisted(() => ({suggest: vi.fn()}));

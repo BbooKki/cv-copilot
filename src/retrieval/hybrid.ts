@@ -12,7 +12,18 @@ export type RetrievedEntry = {
   /** Best cosine similarity between the entry and any job chunk. */
   semanticSimilarity?: number;
   method: 'hybrid' | 'keyword' | 'semantic';
+  /** Found only by meaning, well below this posting's best match. Shown, but labeled so the user can judge it. */
+  weak?: boolean;
 };
+
+/**
+ * A meaning-only match more than this far below the posting's best similarity is labeled weak.
+ * Chosen with the labeled eval (src/retrieval/eval/runEval.ts): at 0.03 no relevant entry is
+ * labeled, while a tighter margin starts catching relevant Korean matches. A fixed similarity
+ * cut-off was rejected because relevant and unrelated matches share the 0.74-0.78 band, so any
+ * value that removes noise also drops real Korean matches (Korean recall@5 0.83 -> 0.58 at 0.76).
+ */
+export const WEAK_MATCH_MARGIN = 0.03;
 
 export function cosine(left: Vector, right: Vector): number {
   let dot = 0;
@@ -69,11 +80,11 @@ export function retrieve(entries: BankEntry[], jobText: string, {topK = 5, seman
   const semanticRanks = new Map(semanticScores.map((item, index) => [item.id, index + 1]));
   const similarities = new Map(semanticScores.map(item => [item.id, item.score]));
 
-  return [...fused.entries()]
+  const results = [...fused.entries()]
     .filter(([id]) => byId.has(id))
     .sort((left, right) => right[1] - left[1])
     .slice(0, topK)
-    .map(([id, score]) => {
+    .map(([id, score]): RetrievedEntry => {
       const lexicalRank = lexicalRanks.get(id);
       const semanticRankValue = semanticRanks.get(id);
       return {
@@ -85,4 +96,9 @@ export function retrieve(entries: BankEntry[], jobText: string, {topK = 5, seman
         method: lexicalRank && semanticRankValue ? 'hybrid' : lexicalRank ? 'keyword' : 'semantic',
       };
     });
+  const best = Math.max(0, ...results.map(result => result.semanticSimilarity ?? 0));
+  for (const result of results) {
+    if (result.method === 'semantic' && (result.semanticSimilarity ?? 0) < best - WEAK_MATCH_MARGIN) result.weak = true;
+  }
+  return results;
 }
