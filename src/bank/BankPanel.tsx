@@ -201,11 +201,11 @@ export function BankPanel({document, jobText, onJobTextChange, jobTitle, jobComp
         {searchError && <p role="alert" className="mt-2 text-xs text-red-700">{searchError}</p>}
 
         {results && <div className="mt-4 space-y-2">
-          {results.length === 0 && <p className="text-xs text-neutral-500">No entry matched this job.</p>}
+          {results.length === 0 && <p className="text-xs text-neutral-500">{embedder.status === 'ready' ? 'No entry matched this job. Try adding entries that describe this kind of work.' : 'No keyword matches. Turn on semantic search above to match by meaning and across languages.'}</p>}
           {results.map((result, index) => {
             const key = `direct:${result.entry.id}`;
             return <article key={result.entry.id} className="border border-white/10 p-3">
-              <div className="flex items-center justify-between gap-2"><p className="text-sm font-medium text-white">{index + 1}. {result.entry.title}</p><span className="shrink-0 border border-white/15 px-2 py-0.5 font-mono text-[9px] uppercase tracking-widest text-neutral-400">{result.method === 'hybrid' ? 'Keyword + meaning' : result.method === 'keyword' ? 'Keyword' : 'Meaning'}{result.semanticSimilarity !== undefined ? ` · ${Math.round(result.semanticSimilarity * 100)}%` : ''}</span></div>
+              <div className="flex items-center justify-between gap-2"><p className="text-sm font-medium text-white">{index + 1}. {result.entry.title}</p><span className="shrink-0 border border-white/15 px-2 py-0.5 font-mono text-[9px] uppercase tracking-widest text-neutral-400">{result.method === 'hybrid' ? 'Keyword + meaning' : result.method === 'keyword' ? 'Keyword' : 'Meaning'}{result.semanticSimilarity !== undefined ? ` · ${Math.round(result.semanticSimilarity * 100)}%` : ''}{result.weak ? ' · Weak match' : ''}</span></div>
               <p className="mt-1 text-xs leading-5 text-neutral-400">{result.entry.text}</p>
               {handled[key] === 'added' ? <p className="mt-2 text-xs text-emerald-700">Added to your CV. Undo is available.</p> : <div className="mt-2 flex flex-wrap items-center gap-2">
                 {!result.entry.linkedItemId && <select aria-label={`CV item for ${result.entry.title}`} className="focus-ring min-h-9 w-full min-w-0 max-w-full border border-white/10 bg-neutral-950 px-2 py-1 text-xs text-white sm:w-auto" value={directTargets[result.entry.id] ?? ''} onChange={event => setDirectTargets(state => ({...state, [result.entry.id]: event.target.value}))}><option value="">Choose CV item…</option>{cvItems.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}</select>}
